@@ -1,4 +1,4 @@
-# Denet – gemi denetim kontrol listesi
+# Vessel inspection checklist
 
 Telefonda çevrimdışı çalışan gemi denetim kontrol listesi (1.080 madde, 13 bölüm).
 Uygulama: https://onurbenzet-boop.github.io/denet/
