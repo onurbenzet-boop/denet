@@ -1,4 +1,4 @@
-const C='denet-v7';
+const C='denet-v8';
 const PRE=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 // cache:'reload' so a new release never stores an old copy from the browser's HTTP cache
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>fetch(new Request(u,{cache:'reload'})).then(res=>{if(!res.ok)throw new Error(u);return c.put(u,res)})))).then(()=>self.skipWaiting()))});
