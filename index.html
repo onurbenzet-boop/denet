@@ -99,6 +99,7 @@ h2.h{font-size:26px;margin:22px 0 10px}
 .ab input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .ab .cnt{background:var(--acc);color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
 .np{display:none;gap:8px;margin-top:10px}
+.fnd{margin:10px 0 4px;border-left:4px solid var(--acc)}
 .xb{background:#fde8d8!important;color:#8a3b12!important}
 .gp{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--sea2);border:1px solid var(--line);font-size:14px}
 .item.gopen .gp{display:block}
@@ -703,32 +704,32 @@ function header(){const h=cur.h;$('#vt').textContent=h.vessel||'New inspection';
  const c=counts(IT);$('#pct').innerHTML=c.pct+'<small>%</small>';$('#mp').textContent=c.pct+'%';
  $('#pbar').innerHTML=ST.map(s=>`<i style="width:${c[s]/c.t*100}%;background:${SC[s]}"></i>`).join('');
  $('#pleg').innerHTML=ST.map(s=>`<span><span class="dot" style="background:${SC[s]}"></span>${s} <b>${c[s]}</b></span>`).join('')}
-function render(){if(!cur)return;header();const q=view.q.trim();$('#back').hidden=!(view.sec!==null||q);
+function render(){if(!cur)return;header();const q=view.q.trim();$('#back').hidden=!(view.sec!==null||q||view.fnd);
  if(q.length>=2)return renderList(search(q),'Search: “'+esc(q)+'”',true);
+ if(view.fnd){const L=IT.filter(noted);return renderList(L,'Findings – items with a comment or photo',true)}
  if(view.sec!==null)return renderSection();
  renderHome()}
 function renderHome(){const g=homeG();const secs=(g==='z'?CL.z:CL.s).map((t,i)=>{const c=counts(IT.filter(x=>inGrp(x,g,i)));return `<li><button class="sec" data-k="${g}" data-sec="${i}"><div class="t"><h3>${esc(t)}</h3><span class="n">${c.Closed}/${c.t-c['N/A']} closed</span></div><div class="bar">${ST.map(s=>`<i style="width:${c[s]/c.t*100}%;background:${SC[s]}"></i>`).join('')}</div></button></li>`}).join('');
- $('#main').innerHTML=`<details class="info"${cur.h.vessel?'':' open'}><summary>Inspection details</summary><div class="fg">${HF.map(([k,l,t])=>`<label class="f">${l}<input id="h_${k}" data-h="${k}" type="${t}" value="${esc(cur.h[k])}"${k==='type'?' list="types"':''}></label>`).join('')}</div><datalist id="types"><option>Internal audit</option><option>PSC</option><option>RightShip</option><option>SIRE</option><option>Flag State</option><option>Superintendent visit</option></datalist></details><div class="sh"><h2 class="h" style="margin:0">${g==='z'?'Locations on board':'Checklist sections'}</h2></div><div class="chips" role="group" aria-label="Grouping"><button class="chip" data-g="z" aria-pressed="${g==='z'}">By location</button><button class="chip" data-g="s" aria-pressed="${g==='s'}">By section</button></div><ul class="secs">${secs}</ul>`}
+ $('#main').innerHTML=`<details class="info"${cur.h.vessel?'':' open'}><summary>Inspection details</summary><div class="fg">${HF.map(([k,l,t])=>`<label class="f">${l}<input id="h_${k}" data-h="${k}" type="${t}" value="${esc(cur.h[k])}"${k==='type'?' list="types"':''}></label>`).join('')}</div><datalist id="types"><option>Internal audit</option><option>PSC</option><option>RightShip</option><option>SIRE</option><option>Flag State</option><option>Superintendent visit</option></datalist></details><button class="sec fnd" id="bFnd"><div class="t"><h3>Findings</h3><span class="n">${(n=>n+(n===1?' item':' items'))(IT.filter(noted).length)} with a comment or photo</span></div></button><div class="sh"><h2 class="h" style="margin:0">${g==='z'?'Locations on board':'Checklist sections'}</h2></div><div class="chips" role="group" aria-label="Grouping"><button class="chip" data-g="z" aria-pressed="${g==='z'}">By location</button><button class="chip" data-g="s" aria-pressed="${g==='s'}">By section</button></div><ul class="secs">${secs}</ul>`}
 function homeG(){return localStorage_get('denet-grp')==='s'?'s':'z'}
 function search(q){q=q.toLowerCase();return IT.filter(i=>i.ref.startsWith(q)||i.txt.toLowerCase().includes(q)||i.o.toLowerCase().includes(q)||GREF(i).toLowerCase().includes(q)||i.sn.toLowerCase().includes(q)||(cur.r[i.ref]&&(cur.r[i.ref].c||'').toLowerCase().includes(q)))}
 function filtered(){return IT.filter(i=>inGrp(i,view.k,view.sec)&&(view.f==='all'||(view.f==='noted'?noted(i):stOf(i)===view.f))&&(!view.d||dOf(i)===view.d)&&(!view.p||pOf(i)===view.p)&&(view.o===''||i.src===+view.o))}
 let shown=0,curList=[];
 function renderSection(){const all=IT.filter(i=>inGrp(i,view.k,view.sec));const c=counts(all);const nn=all.filter(noted).length;
- const chips=[['all','All '+c.t],...ST.map(s=>[s,s+' '+c[s]]),['noted','With notes '+nn]];
+ const chips=[['all','All '+c.t],...ST.map(s=>[s,s+' '+c[s]]),['noted','Findings '+nn]];
  const top=`<div class="sh"><h2>${esc(GN(view.k,view.sec))}</h2><span class="n">${c.pct}%</span></div><div class="chips" role="group" aria-label="Status filter">${chips.map(([v,l])=>`<button class="chip" data-f="${esc(v)}" aria-pressed="${view.f===v}">${esc(l)}</button>`).join('')}</div><div class="flt"><select class="s" id="fd" aria-label="Department"><option value="">All departments</option>${DEPTS.map(d=>`<option${view.d===d?' selected':''}>${d}</option>`).join('')}</select><select class="s" id="fp" aria-label="Responsible"><option value="">All responsible</option>${RESP.map(d=>`<option${view.p===d?' selected':''}>${d}</option>`).join('')}</select><select class="s" id="fo" aria-label="Source"><option value="">All sources</option>${CL.src.map((x,i)=>`<option value="${i}"${view.o===String(i)?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
  renderList(filtered(),top,false)}
 let prevSec=-1;function renderList(list,top,isSearch){curList=list;shown=0;prevSec=-1;$('#main').innerHTML=(isSearch?`<div class="sh"><h2>${top}</h2><span class="n">${list.length} items</span></div>`:top)+'<div class="list" id="list"></div><div id="mw"></div>';more()}
-function more(){const L=$('#list');if(!L)return;const next=curList.slice(shown,shown+60);shown+=next.length;L.insertAdjacentHTML('beforeend',next.map(it=>{let h='';if(view.k==='z'||view.q){if(it.sec!==prevSec){prevSec=it.sec;h=`<h3 class="sub">${esc(CL.s[it.sec])}</h3>`}}return h+card(it)}).join(''));
+function more(){const L=$('#list');if(!L)return;const next=curList.slice(shown,shown+60);shown+=next.length;L.insertAdjacentHTML('beforeend',next.map(it=>{let h='';if(view.k==='z'||view.q||view.fnd){if(it.sec!==prevSec){prevSec=it.sec;h=`<h3 class="sub">${esc(CL.s[it.sec])}</h3>`}}return h+card(it)}).join(''));
  if(!curList.length)L.innerHTML='<p class="empty">No items in this filter.</p>';
  $('#mw').innerHTML=shown<curList.length?`<button class="more" id="more">${curList.length-shown} more items</button>`:'';fillThumbs(L)}
 function card(it){const r=cur.r[it.ref]||{};const s=stOf(it);const ph=r.ph||[];const op=!!(r.c&&r.c.trim())||r.open;
  return `<article class="item${op?' open':''}" data-ref="${esc(it.ref)}" data-s="${esc(s)}"><div class="meta"><b>${esc(it.ref)}</b><span>${esc(it.sn)}</span><span>${esc(dOf(it))}</span><span>${esc(pOf(it))}</span>${it.src?`<span class="srcb">${esc(CL.src[it.src])}</span>`:''}${it.x?`<span class="srcb xb">Removed from list – kept for your entries</span>`:''}</div><p class="txt">${esc(it.txt)}</p>
  <div class="seg" role="group" aria-label="Status">${ST.map(v=>`<button data-v="${v}" aria-pressed="${s===v}">${v}</button>`).join('')}</div>
- <div class="acts"><button class="ab" data-note>${INOTE}Comment</button><button class="ab" data-guide aria-expanded="${!!r.gopen}">${IGUIDE}Guide</button><label class="ab">${ICAM}Photo${ph.length?`<span class="cnt">${ph.length}</span>`:''}<input type="file" accept="image/*" multiple data-ph></label></div>
- <div class="gp">${it.gi.map(i=>`<div class="gr"><b>${esc(CL.g[i][0])}</b><span>${esc(CL.g[i][1])}</span></div>`).join('')}${it.o?`<div class="gr go"><b>Full original wording</b><span>${esc(it.o)}</span></div>`:''}${it.g?`<div class="gr go"><b>Guidance / note</b><span>${esc(it.g)}</span></div>`:''}<p class="gx">Reference guide only – check the current text of the rule and the ship's own procedures.</p></div>
+ <div class="acts"><button class="ab" data-note>${INOTE}Finding${r.c&&r.c.trim()?'<span class="cnt">1</span>':''}</button><label class="ab">${ICAM}Photo${ph.length?`<span class="cnt">${ph.length}</span>`:''}<input type="file" accept="image/*" multiple data-ph></label></div>
  <div class="np"><textarea data-c aria-label="Comment" placeholder="Finding, observation, corrective action…">${esc(r.c||'')}</textarea><div class="two"><select class="s" data-d aria-label="Dept">${DEPTS.map(d=>`<option${dOf(it)===d?' selected':''}>${d}</option>`).join('')}</select><select class="s" data-p aria-label="Responsible">${RESP.map(d=>`<option${pOf(it)===d?' selected':''}>${d}</option>`).join('')}</select></div><label class="f">Location (move this item to another location)<select class="s" data-z>${CL.z.map((z,i)=>`<option value="${i}"${zOf(it)===i?' selected':''}>${esc(z)}</option>`).join('')}</select></label></div>
  ${ph.length?`<div class="th">${ph.map(id=>`<button data-ph="${esc(id)}" aria-label="Open photo"><img alt=""></button>`).join('')}</div>`:''}</article>`}
-function patch(ref){const el=document.querySelector(`.item[data-ref="${CSS.escape(ref)}"]`);header();if(!el)return;const open=el.classList.contains('open'),gop=el.classList.contains('gopen');const ta=el.querySelector('textarea');const t=document.createElement('div');t.innerHTML=card(BYREF[ref]);const n=t.firstElementChild;if(open)n.classList.add('open');if(gop){n.classList.add('gopen');n.querySelector('[data-guide]').setAttribute('aria-expanded','true')}el.replaceWith(n);fillThumbs(n);if(document.activeElement===ta)n.querySelector('textarea').focus()}
+function patch(ref){const el=document.querySelector(`.item[data-ref="${CSS.escape(ref)}"]`);header();if(!el)return;const open=el.classList.contains('open');const ta=el.querySelector('textarea');const t=document.createElement('div');t.innerHTML=card(BYREF[ref]);const n=t.firstElementChild;if(open)n.classList.add('open');el.replaceWith(n);fillThumbs(n);if(document.activeElement===ta)n.querySelector('textarea').focus()}
 
 /* ---------- toast ---------- */
 let tt=null;function toast(m,u){$('#tT').textContent=m;$('#tU').hidden=!u;undo=u||null;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),u?6000:2500)}
@@ -736,13 +737,13 @@ $('#tU').onclick=()=>{if(undo)undo();undo=null;$('#toast').classList.remove('on'
 
 /* ---------- events ---------- */
 $('#main').addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#bFnd')){location.hash='f';return}
  const sb=t.closest('.sec');if(sb){location.hash=(sb.dataset.k==='z'?'m':'s')+(+sb.dataset.sec+1);return}
  const gc=t.closest('[data-g]');if(gc){localStorage_set('denet-grp',gc.dataset.g);renderHome();return}
  const ch=t.closest('.chip');if(ch){view.f=ch.dataset.f;renderSection();return}
  if(t.closest('#more')){more();return}
  const it=t.closest('.item');if(!it)return;const ref=it.dataset.ref;
  const sbtn=t.closest('.seg button');if(sbtn){const prev=cur.r[ref]&&cur.r[ref].s;const v=sbtn.dataset.v;if(stOf(BYREF[ref])===v)return;R(ref).s=v;R(ref).t=Date.now();touch();patch(ref);toast(ref+' → '+v,()=>{R(ref).s=prev;touch();patch(ref)});return}
- if(t.closest('[data-guide]')){const o=it.classList.toggle('gopen');t.closest('[data-guide]').setAttribute('aria-expanded',o);return}
  if(t.closest('[data-note]')){it.classList.toggle('open');if(it.classList.contains('open'))it.querySelector('textarea').focus();return}
  const pb=t.closest('.th button');if(pb){openPhoto(ref,pb.dataset.ph)}});
 $('#main').addEventListener('input',e=>{const t=e.target;if(t.dataset.h){cur.h[t.dataset.h]=t.value;touch();header();return}
@@ -753,8 +754,8 @@ $('#main').addEventListener('change',async e=>{const t=e.target;if(t.id==='fd'){
  else if(t.matches('[data-z]')){const v=+t.value;R(ref).z=v===BYREF[ref].z?null:v;touch();patch(ref);toast(ref+' → '+CL.z[v])}
  else if(t.matches('input[data-ph]')&&t.files.length){const f=[...t.files];t.value='';$('#busyT').textContent='Saving photo…';$('#busy').classList.add('on');await addPhotos(ref,f);$('#busy').classList.remove('on')}});
 let qt=null;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{view.q=e.target.value;render()},200)});
-$('#back').textContent='‹ Back';$('#back').onclick=()=>{if(view.q){view.q='';$('#q').value='';if(view.sec===null){render();return}}if(view.sec!==null){location.hash=''}else render()};
-function route(){const m=/^#([sm])(\d+)$/.exec(location.hash);const k=m&&m[1]==='m'?'z':'s';const s=m?+m[2]-1:null;if(s!==view.sec||k!==view.k){view.k=k;view.sec=(s!==null&&GN(k,s))?s:null;view.f='all';view.d='';view.p='';view.o=''}view.q='';$('#q').value='';render();window.scrollTo(0,view.sec===null?0:document.querySelector('.band').offsetHeight)}
+$('#back').textContent='‹ Back';$('#back').onclick=()=>{if(view.q){view.q='';$('#q').value='';if(view.sec===null){render();return}}if(view.sec!==null||view.fnd){location.hash=''}else render()};
+function route(){view.fnd=location.hash==='#f';const m=/^#([sm])(\d+)$/.exec(location.hash);const k=m&&m[1]==='m'?'z':'s';const s=m?+m[2]-1:null;if(s!==view.sec||k!==view.k){view.k=k;view.sec=(s!==null&&GN(k,s))?s:null;view.f='all';view.d='';view.p='';view.o=''}view.q='';$('#q').value='';render();window.scrollTo(0,view.sec===null?0:document.querySelector('.band').offsetHeight)}
 addEventListener('hashchange',route);
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
